@@ -2,6 +2,7 @@ import { render, useKeyboard } from "@opentui/react"
 import { useCallback, useState } from "react"
 
 import type { SelectOption } from "@opentui/core"
+import { Column } from "./column"
 
 function App() {
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -40,66 +41,10 @@ function App() {
 
   return (
     <box style={{ flexDirection: 'row' }}>
-      <box style={{ border: false, height: 'auto', width: '25%' }}>
-        <box style={{ flexDirection: 'column' }}>
-          <text>test</text>
-          <select
-            focused={focused === 0}
-            style={{ height: '100%' }}
-            showDescription={false}
-            options={options}
-            onChange={(index, option) => {
-              setSelectedIndex(index)
-              console.log("Selected:", option)
-            }}
-          />
-        </box>
-      </box>
-      <box style={{ border: false, height: "auto", width: '25%' }}>
-        <box style={{ flexDirection: 'column' }}>
-          <text>test</text>
-          <select
-            focused={focused === 1}
-            style={{ height: '100%' }}
-            options={options}
-            showDescription={false}
-            onChange={(index, option) => {
-              setSelectedIndex(index)
-              console.log("Selected:", option)
-            }}
-          />
-        </box>
-      </box>
-      <box style={{ border: false, height: "auto", width: '25%' }}>
-        <box style={{ flexDirection: 'column' }}>
-          <text>test</text>
-          <select
-            focused={focused === 2}
-            style={{ height: '100%' }}
-            options={options}
-            showDescription={false}
-            onChange={(index, option) => {
-              setSelectedIndex(index)
-              console.log("Selected:", option)
-            }}
-          />
-        </box>
-      </box>
-      <box style={{ border: false, height: "auto", width: '25%' }}>
-        <box style={{ flexDirection: 'column' }}>
-          <text>test</text>
-          <select
-            focused={focused === 3}
-            style={{ height: '100%' }}
-            options={options}
-            showDescription={false}
-            onChange={(index, option) => {
-              setSelectedIndex(index)
-              console.log("Selected:", option)
-            }}
-          />
-        </box>
-      </box>
+      <Column title="test" isFocused={focused === 0} style={{ width: '25%' }}></Column>
+      <Column title="test" isFocused={focused === 1} style={{ width: '25%' }}></Column>
+      <Column title="test" isFocused={focused === 2} style={{ width: '25%' }}></Column>
+      <Column title="test" isFocused={focused === 3} style={{ width: '25%' }}></Column>
     </box>
   )
 }

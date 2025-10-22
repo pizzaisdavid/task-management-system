@@ -1,13 +1,18 @@
 
-export interface Style {
-    width: number | "auto" | `${number}%` | undefined
+export interface Input {
+    title: string
+    isFocused: boolean
+    style: {
+        width: number | "auto" | `${number}%` | undefined
+    }
 }
 
-export function Column(input: { style: Style }) {
+export function Column(input: Input) {
 
     return <box style={{ flexDirection: 'column', width: input.style.width }}>
-        <text>test</text>
+        <text>{input.title}</text>
         <select
+            focused={input.isFocused}
             style={{ height: '100%', width: '100%' }}
             showDescription={false}
             options={[
