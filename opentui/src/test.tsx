@@ -1,12 +1,8 @@
 import { render, useKeyboard } from "@opentui/react"
-import { useCallback, useState } from "react"
-
 import type { SelectOption } from "@opentui/core"
-import { Column } from "./column"
+import { useState } from "react"
 
 function App() {
-  const [selectedIndex, setSelectedIndex] = useState(0)
-
   const [focused, setFocused] = useState<0 | 1 | 2 | 3>(0)
 
   useKeyboard((key) => {
@@ -40,11 +36,38 @@ function App() {
   ]
 
   return (
-    <box style={{ flexDirection: 'row' }}>
-      <Column title="test" isFocused={focused === 0} style={{ width: '25%' }}></Column>
-      <Column title="test" isFocused={focused === 1} style={{ width: '25%' }}></Column>
-      <Column title="test" isFocused={focused === 2} style={{ width: '25%' }}></Column>
-      <Column title="test" isFocused={focused === 3} style={{ width: '25%' }}></Column>
+    <box style={{ flexDirection: 'row', width: '100%' }}>
+      <box style={{ border: true, height: '100%', width: '25%' }}>
+        <select
+          style={{ height: '100%', width: '100%' }}
+          options={options}
+          focused={focused === 0}
+        />
+      </box>
+
+      <box style={{ border: true, height: '100%', width: '25%' }}>
+        <select
+          style={{ height: '100%', width: '100%' }}
+          options={options}
+          focused={focused === 1}
+        />
+      </box>
+
+      <box style={{ border: true, height: '100%', width: '25%' }}>
+        <select
+          style={{ height: '100%', width: '100%' }}
+          options={options}
+          focused={focused === 2}
+        />
+      </box>
+
+      <box style={{ border: true, height: '100%', width: '25%' }}>
+        <select
+          style={{ height: '100%', width: '100%' }}
+          options={options}
+          focused={focused === 3}
+        />
+      </box>
     </box>
   )
 }
