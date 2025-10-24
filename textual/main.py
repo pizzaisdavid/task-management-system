@@ -42,17 +42,17 @@
 ################################################################################
 
 from textual.app import App
-from kanban import KanbanScreen
+from kanban_board import KanbanBoardScreen
 
 
 class Main(App):
 
     SCREENS = {
-        "kanban": KanbanScreen
+        "kanban_board": KanbanBoardScreen
     }
 
     def on_mount(self) -> None:
-        self.app.push_screen("kanban")
+        self.app.push_screen("kanban_board")
 
 
 if __name__ == "__main__":

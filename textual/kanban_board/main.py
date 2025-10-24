@@ -8,15 +8,18 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer
 
-from kanban.lane import Lane, Item
+from kanban_board.lane import Lane, Item
 from create_task import CreateTaskScreen, Task
 
 
 class Main(Screen):
 
     BINDINGS = [
-        Binding(key="t", action="open_create_task_screen",
-                description="Create task"),
+        Binding(
+            key="t",
+            action="open_create_task_screen",
+            description="Create task"
+        ),
     ]
 
     def action_open_create_task_screen(self) -> None:
