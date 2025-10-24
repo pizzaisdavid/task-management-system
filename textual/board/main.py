@@ -8,7 +8,7 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer
 
-from kanban_board.lane import Lane, Item
+from board.lane import Lane, Item
 from create_task import CreateTaskScreen, Task
 
 
