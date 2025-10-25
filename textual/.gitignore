@@ -3,5 +3,4 @@
 
 __pycache__
 
-
-tasks_active.json
+/data_tasks_active/
