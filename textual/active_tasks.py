@@ -8,16 +8,18 @@ from textual.screen import Screen
 from textual.message import Message
 from textual.widgets import ListView, ListItem, Static, Footer, Label, Input
 
+from tinydb import Query, TinyDB
+
 import uuid
 import os
 
 
 class Task:
-    id: str
+    id: int
     name: str
     priority: int
 
-    def __init__(self, id: str, name: str, priority: int):
+    def __init__(self, id: int, name: str, priority: int):
         self.id = id
         self.name = name
         self.priority = priority
@@ -54,7 +56,7 @@ class TaskCreationScreen(Screen[bool | None]):
 
     @on(Input.Submitted)
     def action_submit(self, event: Input.Submitted) -> None:
-        id = str(uuid.uuid4())
+        id = 0
         name = event.value
         priority = 0
         task = Task(id, name, priority)
@@ -66,47 +68,37 @@ class ActiveTasksService:
 
     @staticmethod
     def get_all() -> list[Task]:
-        folderpath = './data_tasks_active/'
-
-        if not os.path.isdir(folderpath):
-            os.mkdir(folderpath)
-
+        db = TinyDB('./data.json')
+        table = db.table('tasks')
         tasks: list[Task] = []
-        for filename in os.listdir(folderpath):
-            filepath = os.path.join(folderpath, filename)
+        for document in table.all():
+            id = document.doc_id
+            name = document['name']
+            priority = document['priority']
 
-            with open(filepath, 'r') as f:
-                id = f.readline().strip()
-                name = f.readline().strip()
-                priority = int(f.readline().strip())
-                task = Task(id, name, priority)
-                tasks.append(task)
+            task = Task(id, name, priority)
+            tasks.append(task)
 
         tasks.sort(key=lambda t: t.priority, reverse=True)
         return tasks
 
     @staticmethod
     def create(task: Task) -> None:
-        folderpath = './data_tasks_active/'
-
-        if not os.path.isdir(folderpath):
-            os.mkdir(folderpath)
-
-        with open(os.path.join(folderpath, task.id + '.md'), 'w', encoding='utf-8') as f:
-            f.write(task.id + '\n')
-            f.write(task.name + '\n')
-            f.write(str(task.priority) + '\n')
+        db = TinyDB('./data.json')
+        table = db.table('tasks')
+        table.insert({
+            "name": task.name,
+            "priority": task.priority
+        })
 
     @staticmethod
     def update(task: Task) -> None:
-        folderpath = './data_tasks_active/'
-
-        if not os.path.isdir(folderpath):
-            os.mkdir(folderpath)
-
-        os.remove(os.path.join(folderpath, task.id + '.md'))
-
-        ActiveTasksService.create(task)
+        db = TinyDB('./data.json')
+        table = db.table('tasks')
+        table.update({
+            "name": task.name,
+            "priority": task.priority
+        }, doc_ids=[task.id])
 
 
 class ActiveTaskComponent(ListItem, can_focus=True):
@@ -182,7 +174,6 @@ class ActiveTasksComponent(Vertical, can_focus=True):
         if index is None:
             return
         entry = self.entries[index]
-        print("increment")
         entry.priority += 1
         ActiveTasksService.update(entry)
         self.app.refresh(recompose=True)
