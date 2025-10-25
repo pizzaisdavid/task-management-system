@@ -8,18 +8,17 @@ from textual.screen import Screen
 from textual.message import Message
 from textual.widgets import ListView, ListItem, Static, Footer, Label, Input
 
-from tinydb import Query, TinyDB
+from tinydb import TinyDB, Query
 
 import uuid
-import os
 
 
 class Task:
-    id: int
+    id: str
     name: str
     priority: int
 
-    def __init__(self, id: int, name: str, priority: int):
+    def __init__(self, id: str, name: str, priority: int):
         self.id = id
         self.name = name
         self.priority = priority
@@ -56,7 +55,7 @@ class TaskCreationScreen(Screen[bool | None]):
 
     @on(Input.Submitted)
     def action_submit(self, event: Input.Submitted) -> None:
-        id = 0
+        id = str(uuid.uuid4())
         name = event.value
         priority = 0
         task = Task(id, name, priority)
@@ -72,7 +71,7 @@ class ActiveTasksService:
         table = db.table('tasks')
         tasks: list[Task] = []
         for document in table.all():
-            id = document.doc_id
+            id = document['id']
             name = document['name']
             priority = document['priority']
 
@@ -88,7 +87,8 @@ class ActiveTasksService:
         table = db.table('tasks')
         table.insert({
             "name": task.name,
-            "priority": task.priority
+            "priority": task.priority,
+            "id": task.id
         })
 
     @staticmethod
@@ -97,8 +97,9 @@ class ActiveTasksService:
         table = db.table('tasks')
         table.update({
             "name": task.name,
-            "priority": task.priority
-        }, doc_ids=[task.id])
+            "priority": task.priority,
+            "id": task.id
+        }, Query().id == task.id)
 
 
 class ActiveTaskComponent(ListItem, can_focus=True):
