@@ -1,6 +1,4 @@
 
-import json
-
 from textual import events
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -8,7 +6,8 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer
 
-from board.lane import Lane, Item
+from board.lane import Lane
+from board.task_service import TaskService
 from create_task import CreateTaskScreen, Task
 
 
@@ -16,9 +15,9 @@ class Main(Screen):
 
     BINDINGS = [
         Binding(
-            key="t",
-            action="open_create_task_screen",
-            description="Create task"
+            key='t',
+            action='open_create_task_screen',
+            description='Create task'
         ),
     ]
 
@@ -26,66 +25,48 @@ class Main(Screen):
         def callback(task: Task | None) -> None:
             if task is None:
                 return
-            print("BOOOOOOONNNNNNNNNNNNNNNNNNNKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK")
-            print(task["name"])
-            print(task["id"])
-        self.app.push_screen(CreateTaskScreen(), callback)
+            print('BOOOOOOONNNNNNNNNNNNNNNNNNNKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK')
+            print(task['name'])
+            print(task['id'])
+        # self.app.push_screen(CreateTaskScreen(), callback)
 
-    lane_ids: list[str] = [
-        "tasks_backlog",
-        "tasks_selected",
-        "steps_actionable",
-        "steps_blocked_needs_lucia",
-        "steps_blocked_waiting_for_external"
-    ]
-
-    ui_tasks_backlog: Lane
     ui_tasks_selected: Lane
     ui_steps_actionable: Lane
-    ui_steps_blocked_needs_lucia: Lane
-    ui_steps_blocked_waiting_for_external: Lane
+    ui_steps_needs_lucia: Lane
+    ui_steps_waiting_for_external: Lane
 
     def compose(self) -> ComposeResult:
-        self.ui_tasks_backlog = Lane(
-            id="tasks_backlog", category="tasks", title="backlog")
+        print("Board - compose")
         self.ui_tasks_selected = Lane(
-            id="tasks_selected", category="tasks", title="selected")
+            id='tasks_selected',
+            category='tasks',
+            title='selected'
+        )
         self.ui_steps_actionable = Lane(
-            id="steps_actionable", category="steps", title="actionable")
-        self.ui_steps_blocked_needs_lucia = Lane(
-            id="steps_blocked_needs_lucia", category="steps", title="needs Lucia")
-        self.ui_steps_blocked_waiting_for_external = Lane(
-            id="steps_blocked_waiting_for_external", category="steps", title="waiting for external")
+            id='steps_actionable',
+            category='steps',
+            title='actionable'
+        )
+        self.ui_steps_needs_lucia = Lane(
+            id='steps_needs_lucia',
+            category='steps',
+            title='needs Lucia'
+        )
+        self.ui_steps_waiting_for_external = Lane(
+            id='steps_waiting_for_external',
+            category='steps',
+            title='waiting for external'
+        )
 
         with Horizontal():
-            yield self.ui_tasks_backlog
             yield self.ui_tasks_selected
             yield self.ui_steps_actionable
-            yield self.ui_steps_blocked_needs_lucia
-            yield self.ui_steps_blocked_waiting_for_external
+            yield self.ui_steps_needs_lucia
+            yield self.ui_steps_waiting_for_external
         yield Footer()
 
-    def on_mount(self) -> None:
-        tasks_backlog: list[Item] = []
-        try:
-            with open("./tasks_backlog.json", "r") as f:
-                tasks_backlog = json.load(f)
-        except FileNotFoundError:
-            pass
-        for item in tasks_backlog:
-            self.ui_tasks_backlog.append_item(item)
-
-        tasks_selected: list[Item] = []
-        try:
-            with open("./tasks_selected.json", "r") as f:
-                tasks_selected = json.load(f)
-        except FileNotFoundError:
-            pass
-        for item in tasks_selected:
-            self.ui_tasks_selected.append_item(item)
-
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
-        if action == "open_create_task_screen":
+        if action == 'open_create_task_screen':
             # For now, determine which lane a task should go, based on which lane
             # was selected on creation.
             # If I move the backlog to its own screen, then this can go away.
@@ -93,39 +74,55 @@ class Main(Screen):
                 return None
             if self.focused.id is None:
                 return None
-            if self.focused.id == "tasks_backlog":
-                return True
-            if self.focused.id == "tasks_selected":
+            if self.focused.id == self.ui_tasks_selected.id:
                 return True
             return None
         return True
 
     def on_key(self, event: events.Key) -> None:
-        current_index = self.get_focused_lane_index()
+        if event.key == 'left':
+            focused = self.focused
 
-        if event.key == "left":
-            current_index -= 1
-        elif event.key == "right":
-            current_index += 1
+            if focused is None:
+                return
 
-        if current_index < 0:
-            current_index = 0
+            current_id = focused.id
+            if current_id is None:
+                return
 
-        max_index = len(self.lane_ids) - 1
-        if current_index > max_index:
-            current_index = max_index
+            if current_id == self.ui_tasks_selected.id:
+                pass  # don't wrap around
+            elif current_id == self.ui_steps_actionable.id:
+                self.ui_tasks_selected.focus()
+            elif current_id == self.ui_steps_needs_lucia.id:
+                self.ui_steps_actionable.focus()
+            elif current_id == self.ui_steps_waiting_for_external.id:
+                self.ui_steps_needs_lucia.focus()
 
-        id = self.lane_ids[current_index]
-        target = self.query_one(f"#{id}")
-        target.focus()
+        if event.key == 'right':
+            focused = self.focused
 
-    def get_focused_lane_index(self) -> int:
-        focused = self.focused
-        if focused is None:
-            return 0
+            if focused is None:
+                return
 
-        current_id = focused.id
-        if current_id is None:
-            return 0
+            current_id = focused.id
+            if current_id is None:
+                return
 
-        return self.lane_ids.index(current_id)
+            print(
+                "current_id",
+                current_id
+            )
+            print(
+                "self.ui_tasks_selected.id",
+                self.ui_tasks_selected.id
+            )
+            if current_id == self.ui_tasks_selected.id:
+                print("focus actionable")
+                self.ui_steps_actionable.focus()
+            elif current_id == self.ui_steps_actionable.id:
+                self.ui_steps_needs_lucia.focus()
+            elif current_id == self.ui_steps_needs_lucia.id:
+                self.ui_steps_waiting_for_external.focus()
+            elif current_id == self.ui_steps_waiting_for_external.id:
+                pass  # don't wrap around

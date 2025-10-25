@@ -12,21 +12,28 @@ class Item(TypedDict):
 
 
 class Lane(Vertical):
-    id_temp: str
     category: str
     title: str
     items: reactive[list[Item]] = reactive(list, recompose=True)
+    ui: ListView
 
     def __init__(self, id: str, category: str, title: str, **kwargs):
         super().__init__(**kwargs)
-        self.id_temp = id
+        self.id = id
         self.category = category
         self.title = title
 
     def compose(self) -> ComposeResult:
+        print("Lane - compose")
         yield Label(self.category)
         yield Label(self.title)
-        yield ListView(*[ListItem(Label(item['name'])) for item in self.items], id=self.id_temp)
+        self.ui = ListView(*[
+            ListItem(Label(item['name'])) for item in self.items
+        ])
+        yield self.ui
+
+    def on_focus(self) -> None:
+        self.ui.focus()
 
     def append_item(self, item: Item):
         self.items.append(item)
