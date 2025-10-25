@@ -6,9 +6,9 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer
 
-from board.lane import Lane
-from board.task_service import TaskService
-from create_task import CreateTaskScreen, Task
+from old_board.lane import Lane
+from tasks.tasks_service import TasksService
+from old_create_task import CreateTaskScreen, Task
 
 
 class Main(Screen):

@@ -4,5 +4,4 @@
 __pycache__
 
 
-tasks_backlog.json
-tasks_selected.json
+tasks_active.json

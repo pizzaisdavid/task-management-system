@@ -1,110 +1,45 @@
 
 from textual.app import App, ComposeResult
-from textual.containers import Horizontal, Vertical
-from textual.events import Event, Key
-from textual.message import Message
-from textual.widgets import ListView, ListItem, Static, Tabs
+from textual.containers import Horizontal
+from textual.events import Event
 
-
-class TodoList(Vertical, can_focus=True):
-
-    content: ListView
-
-    class Right(Message):
-        pass
-
-    class Left(Message):
-        pass
-
-    def __init__(self, entries):
-        super().__init__()
-        self.content = ListView(*[ListItem(Static(e)) for e in entries])
-
-    def compose(self) -> ComposeResult:
-        yield Static("TODO")
-        yield self.content
-
-    def on_key(self, event: Key) -> None:
-        print(event.key)
-        if event.key == "right":
-            self.post_message(self.Right())
-            event.stop()
-        if event.key == "left":
-            self.post_message(self.Left())
-            event.stop()
-
-    def on_focus(self) -> None:
-        self.content.focus()
-
-
-class DoneList(Vertical, can_focus=True):
-
-    content: ListView
-
-    class Right(Message):
-        pass
-
-    class Left(Message):
-        pass
-
-    def __init__(self, entries):
-        super().__init__()
-        self.content = ListView(*[ListItem(Static(e)) for e in entries])
-
-    def compose(self) -> ComposeResult:
-        yield Static("DONE")
-        yield self.content
-
-    def on_key(self, event: Key) -> None:
-        print(event.key)
-        if event.key == "right":
-            self.post_message(self.Right())
-            event.stop()
-        if event.key == "left":
-            self.post_message(self.Left())
-            event.stop()
-
-    def on_focus(self) -> None:
-        self.content.focus()
+from active_tasks import ActiveTasksComponent, ActiveTasksService
+from steps import StepsPanel
 
 
 class Main(App):
 
-    todo_list: TodoList
-    done_list: DoneList
+    active_tasks: ActiveTasksComponent
+    steps: StepsPanel
 
     def __init__(self):
         super().__init__()
-        self.todo_list = TodoList(
-            entries=[
-                "wash dog",
-                "pick apples",
-                "do dishes"
-            ]
+        self.active_tasks = ActiveTasksComponent(
+            entries=ActiveTasksService.get_all()
         )
-        self.done_list = DoneList(
+        self.steps = StepsPanel(
             entries=[
-                "adopt dog",
-                "plant apple tree",
-                "cook soup"
+                'adopt dog',
+                'plant apple tree',
+                'cook soup'
             ]
         )
 
     def compose(self) -> ComposeResult:
         with Horizontal():
-            yield self.todo_list
-            yield self.done_list
+            yield self.active_tasks
+            yield self.steps
 
-    def on_todo_list_right(self, event: Event):
-        print("on_todo_list_right")
-        self.done_list.focus()
+    def on_active_tasks_component_outbound_right(self, event: Event):
+        print('on_active_tasks_component_outbound_right')
+        self.steps.focus()
         event.stop()
 
-    def on_done_list_left(self, event: Event):
-        print("on_done_list_left")
-        self.todo_list.focus()
+    def on_steps_panel_outbound_left(self, event: Event):
+        print('on_steps_panel_outbound_left')
+        self.active_tasks.focus()
         event.stop()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     Main().run()
