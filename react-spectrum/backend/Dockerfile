@@ -1,15 +1,15 @@
 
 # How to run (in PowerShell):
 #   docker build -t backend .
-#   docker run -it -p 9122:9122 -v ${PWD}/data:/data backend
+#   docker run -it -p 9122:9122 -v ${PWD}/data:/app/data backend
 #
 # For debugging:
 #   docker ps
 #   docker exec -it [id] /bin/bash
 
-FROM python:3.12-slim
+FROM python:3.11.5-slim
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 
