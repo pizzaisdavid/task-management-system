@@ -24,46 +24,7 @@ class Task:
         self.priority = priority
 
 
-class TaskCreationScreen(Screen[bool | None]):
-    CSS = """
-    Screen {
-        align: center middle;
-    }
-    #form {
-        width: auto;
-        height: auto;
-    }
-    #input_task_name {
-        width: 35;
-        margin: 1 1 1 1;
-    }
-    """
-    BINDINGS = [
-        Binding(key="escape", action="cancel", description="Cancel"),
-        Binding(key="enter", action="submit", description="Submit")
-    ]
-
-    def compose(self) -> ComposeResult:
-        yield Container(
-            Label("Enter a task name:"),
-            Input(placeholder="Example", id="input_task_name"),
-            Label("(shorter is better)"), id="form")
-        yield Footer()
-
-    def action_cancel(self) -> None:
-        self.dismiss(False)
-
-    @on(Input.Submitted)
-    def action_submit(self, event: Input.Submitted) -> None:
-        id = str(uuid.uuid4())
-        name = event.value
-        priority = 0
-        task = Task(id, name, priority)
-        ActiveTasksService.create(task)
-        self.dismiss(True)
-
-
-class ActiveTasksService:
+class TasksService:
 
     @staticmethod
     def get_all() -> list[Task]:
@@ -102,22 +63,46 @@ class ActiveTasksService:
         }, Query().id == task.id)
 
 
-class ActiveTaskComponent(ListItem, can_focus=True):
-
-    ui_name: Static
-    ui_priority: Static
-
-    def __init__(self, task: Task):
-        super().__init__()
-        self.ui_name = Static(task.name)
-        self.ui_priority = Static(str(task.priority))
+class TaskCreationScreen(Screen[bool | None]):
+    CSS = """
+    Screen {
+        align: center middle;
+    }
+    #form {
+        width: auto;
+        height: auto;
+    }
+    #input_task_name {
+        width: 35;
+        margin: 1 1 1 1;
+    }
+    """
+    BINDINGS = [
+        Binding(key="escape", action="cancel", description="Cancel"),
+        Binding(key="enter", action="submit", description="Submit")
+    ]
 
     def compose(self) -> ComposeResult:
-        yield self.ui_name
-        yield self.ui_priority
+        yield Container(
+            Label("Enter a task name:"),
+            Input(placeholder="Example", id="input_task_name"),
+            Label("(shorter is better)"), id="form")
+        yield Footer()
+
+    def action_cancel(self) -> None:
+        self.dismiss(False)
+
+    @on(Input.Submitted)
+    def action_submit(self, event: Input.Submitted) -> None:
+        id = str(uuid.uuid4())
+        name = event.value
+        priority = 0
+        task = Task(id, name, priority)
+        TasksService.create(task)
+        self.dismiss(True)
 
 
-class ActiveTasksComponent(Vertical, can_focus=True):
+class ActiveTaskComponent(ListItem, can_focus=True):
 
     BINDINGS = [
         Binding(
@@ -139,6 +124,21 @@ class ActiveTasksComponent(Vertical, can_focus=True):
             show=False
         )
     ]
+
+    ui_name: Static
+    ui_priority: Static
+
+    def __init__(self, task: Task):
+        super().__init__()
+        self.ui_name = Static(task.name)
+        self.ui_priority = Static(str(task.priority))
+
+    def compose(self) -> ComposeResult:
+        yield self.ui_name
+        yield self.ui_priority
+
+
+class ActiveTasksComponent(Vertical, can_focus=True):
 
     entries: list[Task]
     content: ListView
@@ -176,7 +176,7 @@ class ActiveTasksComponent(Vertical, can_focus=True):
             return
         entry = self.entries[index]
         entry.priority += 1
-        ActiveTasksService.update(entry)
+        TasksService.update(entry)
         self.app.refresh(recompose=True)
 
     def action_decrease_priority(self) -> None:

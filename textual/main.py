@@ -52,7 +52,7 @@ from textual.containers import Horizontal
 from textual.events import Event
 from textual.widgets import Footer
 
-from active_tasks import ActiveTasksComponent, ActiveTasksService, TaskCreationScreen, Task
+from active_tasks import ActiveTasksComponent, TasksService, TaskCreationScreen
 from steps import StepsPanel
 
 
@@ -82,7 +82,7 @@ class Main(App):
     def compose(self) -> ComposeResult:
         print("COMPPPPPPPPPPPPPPPPPOOOOOOOOOOOOOOOSEEEEEEEEEEEEEEEEEEEEEEEEEEE")
         self.active_tasks = ActiveTasksComponent(
-            entries=ActiveTasksService.get_all()
+            entries=TasksService.get_all()
         )
         self.steps = StepsPanel(
             entries=[
