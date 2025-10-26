@@ -7,14 +7,15 @@
 #   docker ps
 #   docker exec -it [id] /bin/bash
 
-FROM node:24.8.0
+FROM python:3.12-slim
 
 WORKDIR /usr/src/app
-COPY ./package*.json ./
-RUN npm install
-COPY ./ ./
-RUN rm -rf ./dist
-RUN npx tsc
+
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential
+
+COPY ./requirements.txt ./
+RUN pip install -r requirements.txt
+COPY ./main.py ./
 
 EXPOSE 9122
-ENTRYPOINT [ "node", "./dist/src/server/server.js" ]
+ENTRYPOINT ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "9122"]
